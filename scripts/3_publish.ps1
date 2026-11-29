@@ -3,6 +3,8 @@
 # ..\github_repo_link.txt (the file you upload). The empty GitHub repository must exist first.
 # Run from PowerShell:  powershell -ExecutionPolicy Bypass -File .\scripts\3_publish.ps1
 
+param([string]$Message = 'Lab 11: HelloWorld MSI and DEB packages (Lynn Sahyouni)')
+
 . (Join-Path $PSScriptRoot 'common.ps1')
 Start-Transcript -Path (Join-Path $LogDir 'publish_transcript.txt') -Force | Out-Null
 $ErrorActionPreference = 'Continue'
@@ -47,7 +49,7 @@ if (-not (Test-Path .git)) { git init -b main | Out-Host }
 git add -A
 git status --short | Out-Host
 git diff --cached --quiet
-if ($LASTEXITCODE -ne 0) { git commit -m 'Lab 11: HelloWorld MSI and DEB packages (Lynn Sahyouni)' | Out-Host }
+if ($LASTEXITCODE -ne 0) { git commit -m $Message | Out-Host }
 git log --oneline -n 3 | Out-Host
 
 # ---------- 4. Push to the NEW (empty) GitHub repository ----------

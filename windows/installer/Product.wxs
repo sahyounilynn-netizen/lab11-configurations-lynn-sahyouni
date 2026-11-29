@@ -3,7 +3,7 @@
   Product.wxs - WiX Toolset (v4/v5 schema) installer for the Lab 11 HelloWorld app.
   Author: Lynn Sahyouni
 
-  Build (from the repository root, see windows\build_msi.ps1):
+  Build (from the repository root, see scripts\1_windows_msi.ps1):
     wix build windows\installer\Product.wxs -arch x64 ^
         -d BinDir=windows\build -d DocDir=docs -d RootDir=. ^
         -o packages\helloworld_Lynn_Sahyouni.msi

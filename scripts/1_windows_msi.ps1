@@ -75,7 +75,7 @@ function Show-Table([string]$sql, [int]$cols, [string]$fmt) {
 $si = $installer.SummaryInformation([string]$Msi, [int]0)
 $sp = { param($i) $si.Property($i) }
 Write-Host 'Summary information:' -ForegroundColor Cyan
-"  Title    : $(& $sp 2)`n  Subject  : $(& $sp 3)`n  Author   : $(& $sp 4)`n  Keywords : $(& $sp 5)`n  Comments : $(& $sp 6)`n  Platform : $(& $sp 7)" | Out-Host
+"  Title    : $(& $sp 2)`n  Subject  : $(& $sp 3)`n  Author   : $(& $sp 4)`n  Keywords : $(& $sp 5)`n  Platform : $(& $sp 7)" | Out-Host
 Write-Host 'Property table:' -ForegroundColor Cyan
 Show-Table "SELECT Property, Value FROM Property WHERE Property='ProductName' OR Property='Manufacturer' OR Property='ProductVersion' OR Property='ProductCode' OR Property='UpgradeCode' OR Property='ARPCONTACT'" 2 '  {0,-15}: {1}'
 Write-Host 'Features:' -ForegroundColor Cyan
@@ -88,6 +88,17 @@ $db = $null; $si = $null; [GC]::Collect(); [GC]::WaitForPendingFinalizers()
 Save-Shot '02_msi_package_properties.png'
 
 # ---------- 5. Install the MSI ----------
+# Remove an earlier install of this lab package first (same version, new build), so the
+# rebuilt MSI is a clean install and Installed apps shows a single entry.
+$old = Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+    Where-Object DisplayName -eq 'HelloWorld Lynn Sahyouni'
+foreach ($o in @($old)) {
+    if (-not $o) { continue }
+    Write-Host "Removing previous install $($o.PSChildName) (approve the UAC prompt)..." -ForegroundColor Yellow
+    $u = Start-Process msiexec.exe -ArgumentList '/x', $o.PSChildName, '/qb' -Wait -PassThru
+    Write-Host "  uninstall exit code: $($u.ExitCode)"
+    if ($u.ExitCode -ne 0) { throw "Could not remove the previous install ($($u.ExitCode))." }
+}
 Title 'Step 4: install the MSI (approve the UAC prompt)'
 $installLog = Join-Path $LogDir 'msi_install.log'
 Show-Cmd "msiexec /i packages\helloworld_Lynn_Sahyouni.msi /qb /l*v logs\msi_install.log"
@@ -104,12 +115,26 @@ Get-ChildItem 'C:\Program Files\Lynn Sahyouni\HelloWorld' -Recurse -File | ForEa
 Save-Shot '03_msi_installation.png'
 
 # ---------- 6. Installed Apps entry ----------
+# Opens Settings > Apps > Installed apps, makes the window narrow (the left menu with the
+# account name collapses), waits for the search, then captures only the Settings window.
+$flag = Join-Path $LogDir 'capture_installed_apps.flag'
+Remove-Item $flag -ErrorAction SilentlyContinue
 Start-Process 'ms-settings:appsfeatures'
-Write-Host "`nSettings > Apps > Installed apps is opening." -ForegroundColor Green
-Write-Host 'Click the Settings window and type  Hello  in the "Search apps" box.' -ForegroundColor Green
-for ($i = 25; $i -gt 0; $i--) { Write-Host -NoNewline "`rFull-screen screenshot in $i s ...  "; Start-Sleep 1 }
-Write-Host ''
-Save-Shot '04_msi_installed_apps_entry.png' -FullScreen -DelaySeconds 0
+Start-Sleep -Seconds 4
+$settings = [Lab11.Win3]::GetForegroundWindow()
+[Lab11.Win3]::ShowWindow($settings, 9) | Out-Null          # restore if maximized
+[Lab11.Win3]::MoveWindow($settings, 80, 60, 1000, 900, $true) | Out-Null
+Write-Host "`nSettings > Apps > Installed apps is open." -ForegroundColor Green
+Write-Host 'In its "Search apps" box type:  HelloWorld Lynn Sahyouni' -ForegroundColor Green
+Write-Host 'Then click back on this PowerShell window and press Enter (waits up to 5 minutes).' -ForegroundColor Green
+$deadline = (Get-Date).AddMinutes(5)
+while ((Get-Date) -lt $deadline -and -not (Test-Path $flag)) {
+    if ([Console]::KeyAvailable) { [void][Console]::ReadKey($true); break }
+    Start-Sleep -Milliseconds 300
+}
+Remove-Item $flag -ErrorAction SilentlyContinue
+[Lab11.Win3]::SetForegroundWindow($settings) | Out-Null
+Save-Shot '04_msi_installed_apps_entry.png' -Window $settings -DelaySeconds 2
 Pause-ForUser 'Screenshot taken. Click back on this PowerShell window.'
 
 # ---------- 7. Run the installed program ----------

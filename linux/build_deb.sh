@@ -49,27 +49,30 @@ build() {
     if [[ -z "$email" ]]; then echo "ERROR: no maintainer e-mail given and none in git config" >&2; exit 1; fi
 
     rm -rf "$BUILD"; mkdir -p "$BUILD"
+    cp "$REPO/linux/src/helloworld.c" "$REPO/README.md" "$REPO/docs/user_guide.txt" "$REPO/docs/help.txt" "$BUILD/"
+    cd "$BUILD"
+    echo "(working in $BUILD - Linux filesystem, not /mnt/c)"
     echo "== 1. Compile =="
-    run gcc -Wall -O2 -o "$BUILD/helloworld" "$REPO/linux/src/helloworld.c"
-    run file "$BUILD/helloworld"
+    run gcc -Wall -O2 -o helloworld helloworld.c
+    run file helloworld
 
     local arch
     arch="$(dpkg --print-architecture)"
-    case "$arch:$(file -b "$BUILD/helloworld")" in
+    case "$arch:$(file -b helloworld)" in
         amd64:*x86-64*|arm64:*aarch64*|i386:*80386*|armhf:*ARM*) ;;
         *) echo "ERROR: binary does not match dpkg architecture $arch" >&2; exit 1 ;;
     esac
 
+    local P="$PKG_FILE"
     echo "== 2. Directory structure =="
-    run mkdir -p "$PKGROOT/DEBIAN" "$PKGROOT/usr/local/bin" "$PKGROOT/usr/share/doc/$PKG_NAME"
-    run install -m 0755 "$BUILD/helloworld" "$PKGROOT/usr/local/bin/helloworld"
-    run install -m 0644 "$REPO/README.md" "$REPO/docs/user_guide.txt" "$REPO/docs/help.txt" \
-        "$PKGROOT/usr/share/doc/$PKG_NAME/"
+    run mkdir -p "$P/DEBIAN" "$P/usr/local/bin" "$P/usr/share/doc/$PKG_NAME"
+    run install -m 0755 helloworld "$P/usr/local/bin/"
+    run install -m 0644 README.md user_guide.txt help.txt "$P/usr/share/doc/$PKG_NAME/"
 
     echo "== 3. DEBIAN/control =="
     local size
-    size="$(du -sk --exclude=DEBIAN "$PKGROOT" | cut -f1)"
-    cat > "$PKGROOT/DEBIAN/control" <<EOF
+    size="$(du -sk --exclude=DEBIAN "$P" | cut -f1)"
+    cat > "$P/DEBIAN/control" <<EOF
 Package: $PKG_NAME
 Version: $VERSION
 Section: utils
@@ -82,12 +85,12 @@ Description: Simple Hello World application (Lab 11)
  Prints "Hello, World from Lynn_Sahyouni!" to the console.
  Built for the Software Tools Lab, Lab 11 - Configuration and Deployment Tools.
 EOF
-    chmod 0755 "$PKGROOT/DEBIAN"; chmod 0644 "$PKGROOT/DEBIAN/control"
-    run cat "$PKGROOT/DEBIAN/control"
+    chmod 0755 "$P/DEBIAN"; chmod 0644 "$P/DEBIAN/control"
+    run cat "$P/DEBIAN/control"
 
     echo "== 4. Build the package =="
-    run dpkg-deb --root-owner-group --build "$PKGROOT" "$DEB"
-    run ls -l "$DEB"
+    run dpkg-deb --root-owner-group --build "$P"
+    run ls -l "$P.deb"
 
     mkdir -p "$REPO/packages" "$REPO/linux/debian"
     cp "$DEB" "$REPO/packages/"
@@ -96,22 +99,24 @@ EOF
 }
 
 inspect() {
-    run dpkg-deb --info "$REPO/packages/$PKG_FILE.deb"
-    run dpkg-deb --contents "$REPO/packages/$PKG_FILE.deb"
-    run dpkg-deb --field "$REPO/packages/$PKG_FILE.deb" Package Version Architecture Maintainer
+    cd "$REPO"
+    run dpkg-deb --info "packages/$PKG_FILE.deb"
+    run dpkg-deb --contents "packages/$PKG_FILE.deb"
+    run dpkg-deb --field "packages/$PKG_FILE.deb" Package Version Architecture Maintainer
 }
 
 install_pkg() {
-    run sudo dpkg -i "$REPO/packages/$PKG_FILE.deb"
+    cd "$REPO"
+    run sudo dpkg -i "packages/$PKG_FILE.deb"
     show "dpkg -l | grep helloworld"; dpkg -l | grep helloworld
     run dpkg -s "$PKG_NAME"
-    run dpkg -L "$PKG_NAME"
 }
 
 run_app() {
     run which helloworld
     run helloworld
     echo "exit code: $?"
+    run dpkg -L "$PKG_NAME"
 }
 
 remove_pkg() {

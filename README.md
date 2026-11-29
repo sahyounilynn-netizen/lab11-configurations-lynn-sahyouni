@@ -51,18 +51,24 @@ source.zip                     source code + build/configuration files
 
 ### Windows executable and MSI
 
+Run these from the repository root in PowerShell (they work from a fresh clone):
+
 ```powershell
-# 1. compile the program
+# 1. create the build folder (it is not stored in Git)
+New-Item -ItemType Directory -Force -Path windows\build | Out-Null
+
+# 2. compile the program
 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /platform:x64 `
     /out:windows\build\HelloWorld_Lynn_Sahyouni.exe windows\src\HelloWorld.cs
 
-# 2. build the MSI
+# 3. build the MSI (needs the wix command from the prerequisites)
 wix build windows\installer\Product.wxs -arch x64 `
     -d BinDir=windows\build -d DocDir=docs -d RootDir=. `
     -o packages\helloworld_Lynn_Sahyouni.msi
 ```
 
-Or run every step (compile, build, show properties, install, run, screenshots):
+Or run every step (compile, build, show properties, remove any earlier install of this package,
+install, run, screenshots):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\1_windows_msi.ps1
@@ -186,9 +192,9 @@ helloworld_Lynn_Sahyouni/
 | `01_msi_build_wix.png` | WiX build command creating the MSI |
 | `02_msi_package_properties.png` | MSI properties, features, directories and components read from the package |
 | `03_msi_installation.png` | `msiexec` install result, uninstall registry entry, installed files |
-| `04_msi_installed_apps_entry.png` | the app in Settings → Installed apps |
+| `04_msi_installed_apps_entry.png` | Settings → Installed apps searched for *HelloWorld Lynn Sahyouni* (name, version, publisher) |
 | `05_msi_run_installed_app.png` | running the installed Windows executable |
 | `06_deb_build_command.png` | gcc compile and the `dpkg-deb --build` command |
 | `07_deb_metadata_verification.png` | `dpkg-deb --info` / `--contents` |
 | `08_deb_install_dpkg_verification.png` | `sudo dpkg -i`, `dpkg -l \| grep helloworld`, `dpkg -s` |
-| `09_deb_run_installed_app.png` | running the installed Linux program |
+| `09_deb_run_installed_app.png` | running the installed Linux program and `dpkg -L` (installed files) |
