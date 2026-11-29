@@ -1,0 +1,45 @@
+HelloWorld Lynn Sahyouni - User Guide
+======================================
+
+1. Introduction
+   HelloWorld is a small console application written for Lab 11 (Configuration and
+   Deployment Tools). It is distributed in two installation packages:
+     * helloworld_Lynn_Sahyouni.msi - Windows Installer package (built with the WiX Toolset)
+     * helloworld_Lynn_Sahyouni.deb - Debian/Ubuntu package (built with dpkg-deb)
+
+2. Installing on Windows
+   a. Double-click helloworld_Lynn_Sahyouni.msi, or run in PowerShell:
+          msiexec /i helloworld_Lynn_Sahyouni.msi /qb
+   b. Approve the User Account Control prompt.
+   c. Files are installed to:
+          C:\Program Files\Lynn Sahyouni\HelloWorld\HelloWorld_Lynn_Sahyouni.exe
+          C:\Program Files\Lynn Sahyouni\HelloWorld\docs\ (README.md, help.txt, user_guide.txt)
+      and a Start Menu folder "HelloWorld Lynn Sahyouni" is created.
+   d. The application appears in Settings > Apps > Installed apps as
+      "HelloWorld Lynn Sahyouni" (publisher: Lynn Sahyouni, version 1.0.0).
+
+3. Installing on Debian / Ubuntu (or WSL)
+   a. sudo dpkg -i helloworld_Lynn_Sahyouni.deb
+   b. Files are installed to:
+          /usr/local/bin/helloworld
+          /usr/share/doc/helloworld-lynn-sahyouni/ (README.md, help.txt, user_guide.txt)
+   c. Check the installation:
+          dpkg -l | grep helloworld
+          dpkg -s helloworld-lynn-sahyouni
+
+4. Running the program
+   Windows PowerShell:
+       & "C:\Program Files\Lynn Sahyouni\HelloWorld\HelloWorld_Lynn_Sahyouni.exe"
+   Linux:
+       helloworld
+   Expected output:
+       Hello, World from Lynn_Sahyouni!
+
+5. Uninstalling
+   Windows: Settings > Apps > Installed apps > HelloWorld Lynn Sahyouni > Uninstall
+   Linux:   sudo dpkg -r helloworld-lynn-sahyouni
+
+6. Getting help
+   See help.txt (installed next to this guide) and README.md.
+
+Author: Lynn Sahyouni

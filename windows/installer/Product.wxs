@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Product.wxs - WiX Toolset (v4/v5 schema) installer for the Lab 11 HelloWorld app.
+  Author: Lynn Sahyouni
+
+  Build (from the repository root, see windows\build_msi.ps1):
+    wix build windows\installer\Product.wxs -arch x64 ^
+        -d BinDir=windows\build -d DocDir=docs -d RootDir=. ^
+        -o packages\helloworld_Lynn_Sahyouni.msi
+
+  Structure:
+    Directories : C:\Program Files\Lynn Sahyouni\HelloWorld\        (executable)
+                  C:\Program Files\Lynn Sahyouni\HelloWorld\docs\   (README, help, user guide)
+                  Start Menu\Programs\HelloWorld Lynn Sahyouni\     (shortcuts)
+    Components  : one per installed file/shortcut group (the unit Windows Installer tracks)
+    Features    : what the user can choose to install (Application, Documentation, Shortcuts)
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="HelloWorld Lynn Sahyouni"
+           Manufacturer="Lynn Sahyouni"
+           Version="1.0.0"
+           Language="1033"
+           Scope="perMachine"
+           UpgradeCode="6F1D2C3B-8A4E-4F7B-9C21-5B0E7A9D4C11">
+
+    <SummaryInformation Description="HelloWorld Lynn Sahyouni 1.0.0 installer (Lab 11)"
+                        Manufacturer="Lynn Sahyouni"
+                        Keywords="Installer, MSI, Lab 11, HelloWorld" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Information shown in Settings > Installed apps / Programs and Features -->
+    <Property Id="ARPCONTACT" Value="Lynn Sahyouni" />
+    <Property Id="ARPCOMMENTS" Value="Lab 11 Hello World application. Prints: Hello, World from Lynn_Sahyouni!" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- ===================== Directories ===================== -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="VendorFolder" Name="Lynn Sahyouni">
+        <Directory Id="INSTALLFOLDER" Name="HelloWorld">
+          <Directory Id="DocsFolder" Name="docs" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppMenuFolder" Name="HelloWorld Lynn Sahyouni" />
+    </StandardDirectory>
+
+    <!-- ===================== Features ===================== -->
+    <Feature Id="MainApplication" Title="HelloWorld application"
+             Description="The HelloWorld_Lynn_Sahyouni.exe console program." Level="1" AllowAbsent="no">
+      <ComponentRef Id="HelloWorldExe" />
+    </Feature>
+    <Feature Id="Documentation" Title="Documentation"
+             Description="README, help document and user guide." Level="1">
+      <ComponentGroupRef Id="DocComponents" />
+    </Feature>
+    <Feature Id="StartMenuShortcuts" Title="Start Menu shortcuts"
+             Description="Shortcuts to run the program and open the documentation." Level="1">
+      <ComponentRef Id="AppShortcuts" />
+    </Feature>
+  </Package>
+
+  <!-- ===================== Components ===================== -->
+  <Fragment>
+    <Component Id="HelloWorldExe" Directory="INSTALLFOLDER">
+      <File Id="HelloWorldExeFile" Source="$(var.BinDir)\HelloWorld_Lynn_Sahyouni.exe" KeyPath="yes" />
+    </Component>
+
+    <ComponentGroup Id="DocComponents" Directory="DocsFolder">
+      <Component Id="ReadmeDoc">
+        <File Id="ReadmeFile" Source="$(var.RootDir)\README.md" KeyPath="yes" />
+      </Component>
+      <Component Id="HelpDoc">
+        <File Id="HelpFile" Source="$(var.DocDir)\help.txt" KeyPath="yes" />
+      </Component>
+      <Component Id="UserGuideDoc">
+        <File Id="UserGuideFile" Source="$(var.DocDir)\user_guide.txt" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- A console program closes immediately when double-clicked, so the Start Menu
+         shortcut runs it through "cmd /k" to keep the window open. -->
+    <Component Id="AppShortcuts" Directory="AppMenuFolder">
+      <Shortcut Id="RunHelloWorldShortcut" Name="HelloWorld Lynn Sahyouni"
+                Description="Run the HelloWorld program"
+                Target="[System64Folder]cmd.exe"
+                Arguments="/k &quot;[INSTALLFOLDER]HelloWorld_Lynn_Sahyouni.exe&quot;"
+                WorkingDirectory="INSTALLFOLDER" />
+      <Shortcut Id="ReadmeShortcut" Name="README" Target="[System64Folder]notepad.exe"
+                Arguments="&quot;[DocsFolder]README.md&quot;" />
+      <Shortcut Id="HelpShortcut" Name="Help" Target="[System64Folder]notepad.exe"
+                Arguments="&quot;[DocsFolder]help.txt&quot;" />
+      <Shortcut Id="UserGuideShortcut" Name="User Guide" Target="[System64Folder]notepad.exe"
+                Arguments="&quot;[DocsFolder]user_guide.txt&quot;" />
+      <RemoveFolder Id="RemoveAppMenuFolder" On="uninstall" />
+      <RegistryValue Root="HKMU" Key="Software\Lynn Sahyouni\HelloWorld"
+                     Name="StartMenuShortcuts" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>

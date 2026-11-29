@@ -1,0 +1,11 @@
+Package: helloworld-lynn-sahyouni
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Depends: libc6
+Installed-Size: 64
+Maintainer: Lynn Sahyouni <Sahyounilynn@gmail.com>
+Description: Simple Hello World application (Lab 11)
+ Prints "Hello, World from Lynn_Sahyouni!" to the console.
+ Built for the Software Tools Lab, Lab 11 - Configuration and Deployment Tools.

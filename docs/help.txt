@@ -1,0 +1,31 @@
+HelloWorld Lynn Sahyouni - Help
+================================
+
+What it does
+  HelloWorld prints one line to the console and exits:
+      Hello, World from Lynn_Sahyouni!
+
+Usage
+  Windows:  "C:\Program Files\Lynn Sahyouni\HelloWorld\HelloWorld_Lynn_Sahyouni.exe"
+            or Start Menu > HelloWorld Lynn Sahyouni > HelloWorld Lynn Sahyouni
+  Linux:    helloworld
+
+Options
+  The program takes no options or arguments.
+
+Exit status
+  0  the message was printed successfully.
+
+Troubleshooting
+  * The window closes immediately on Windows: it is a console program. Run it from
+    PowerShell / Command Prompt, or use the Start Menu shortcut, which keeps the window open.
+  * "helloworld: command not found" on Linux: check the package is installed with
+        dpkg -l | grep helloworld
+    and that /usr/local/bin is in your PATH (echo $PATH).
+
+Removal
+  Windows:  Settings > Apps > Installed apps > HelloWorld Lynn Sahyouni > Uninstall
+            or: msiexec /x helloworld_Lynn_Sahyouni.msi
+  Linux:    sudo dpkg -r helloworld-lynn-sahyouni
+
+Author: Lynn Sahyouni
